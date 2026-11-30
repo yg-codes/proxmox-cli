@@ -684,6 +684,32 @@ func resolveVMs(vmids, vmnames []string) ([]*vm.VM, error) {
 	return selectedVMs, nil
 }
 
+// readStdinLine reads one line of interactive input, without the surrounding
+// whitespace.
+//
+// It reads a byte at a time on purpose. A buffered reader (bufio) would pull
+// the following prompt's answer off stdin together with this line, and the
+// prompts that still use fmt.Scanln (pkg/vm, pkg/protection) would never see
+// it. fmt.Scanln itself stops at the first space, which is why a typed
+// confirmation containing a space used to be refused.
+func readStdinLine() string {
+	var line []byte
+	one := make([]byte, 1)
+	for {
+		n, err := os.Stdin.Read(one)
+		if n == 1 {
+			if one[0] == '\n' {
+				break
+			}
+			line = append(line, one[0])
+		}
+		if err != nil {
+			break
+		}
+	}
+	return strings.TrimSpace(string(line))
+}
+
 // confirmOperation asks for user confirmation unless auto-confirm is enabled
 // Returns false if in batch mode without -y flag
 func confirmOperation(message string) bool {
@@ -700,9 +726,7 @@ func confirmOperation(message string) bool {
 
 	// Interactive mode: ask user
 	fmt.Printf("%s (y/N): ", message)
-	var response string
-	_, _ = fmt.Scanln(&response)
-	response = strings.ToLower(strings.TrimSpace(response))
+	response := strings.ToLower(readStdinLine())
 	return response == "y" || response == "yes"
 }
 
@@ -714,9 +738,7 @@ func getUserInput(prompt string) (string, error) {
 	}
 
 	fmt.Print(prompt)
-	var input string
-	_, _ = fmt.Scanln(&input)
-	return input, nil
+	return readStdinLine(), nil
 }
 
 // getUserInputRequired prompts for required user input with validation
@@ -744,8 +766,8 @@ func getUserInputInt(prompt string, fieldName string) (int, error) {
 
 	fmt.Print(prompt)
 	var input int
-	_, err := fmt.Scanln(&input)
-	if err != nil {
+	// Sscanln keeps the number parsing fmt.Scanln did.
+	if _, err := fmt.Sscanln(readStdinLine(), &input); err != nil {
 		return 0, fmt.Errorf("invalid %s: must be a number", fieldName)
 	}
 
@@ -753,7 +775,7 @@ func getUserInputInt(prompt string, fieldName string) (int, error) {
 }
 
 // confirmExactText requires user to type exact text to confirm dangerous operations
-// Returns false if in batch mode without -y flag, or if text doesn't match
+// Returns false if in batch mode without -y flag, or if the typed line doesn't match
 func confirmExactText(prompt string, requiredText string) bool {
 	// Batch mode without auto-confirm: cannot proceed (abort with failure)
 	if batchMode && !cfg.IsAutoConfirm() {
@@ -766,11 +788,9 @@ func confirmExactText(prompt string, requiredText string) bool {
 		return true
 	}
 
-	// Interactive mode: require exact text
+	// Interactive mode: require the whole line to be the exact text
 	fmt.Print(prompt)
-	var response string
-	_, _ = fmt.Scanln(&response)
-	return response == requiredText
+	return readStdinLine() == requiredText
 }
 
 // printDryRunHeader prints a dry-run header

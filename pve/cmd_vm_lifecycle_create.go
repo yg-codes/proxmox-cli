@@ -385,10 +385,9 @@ func confirmDestroy(vmid string, cmd *cobra.Command) destroyDecision {
 	}
 
 	fmt.Printf("Type the VMID %s to confirm destruction (anything else aborts): ", vmid)
-	var typed string
-	_, _ = fmt.Scanln(&typed)
-	if strings.TrimSpace(typed) != vmid {
-		fmt.Printf("Got %q, expected %q — aborting.\n", strings.TrimSpace(typed), vmid)
+	typed := readStdinLine()
+	if typed != vmid {
+		fmt.Printf("Got %q, expected %q — aborting.\n", typed, vmid)
 		return destroyDeclined
 	}
 	return destroyConfirmed
