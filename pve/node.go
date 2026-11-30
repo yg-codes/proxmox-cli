@@ -351,8 +351,6 @@ func initNodeCommands() {
 
 // Helper function for confirmation (reused from existing code)
 func confirmAction() bool {
-	var response string
-	_, _ = fmt.Scanln(&response)
-	response = strings.ToLower(strings.TrimSpace(response))
+	response := strings.ToLower(readStdinLine())
 	return response == "yes" || response == "y"
 }

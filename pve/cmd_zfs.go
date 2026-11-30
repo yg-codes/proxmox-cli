@@ -368,10 +368,9 @@ func runZFSPoolDestroy(cmd *cobra.Command, args []string) error {
 		logger.Warnf("Destroying ZFS pool %s on %s non-interactively (--yes --force)", name, node)
 	} else {
 		fmt.Printf("Type the pool name %q to confirm destruction (anything else aborts): ", name)
-		var typed string
-		_, _ = fmt.Scanln(&typed)
-		if strings.TrimSpace(typed) != name {
-			fmt.Printf("Got %q, expected %q — aborting.\n", strings.TrimSpace(typed), name)
+		typed := readStdinLine()
+		if typed != name {
+			fmt.Printf("Got %q, expected %q — aborting.\n", typed, name)
 			return nil
 		}
 	}
