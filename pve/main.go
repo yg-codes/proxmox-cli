@@ -139,16 +139,16 @@ var snapshotCreateCmd = &cobra.Command{
 
 Examples:
   # Create snapshot for single VM
-  pve snapshot create --vmid 4103 --prefix backup
+  pve vm snapshot create --vmid 4103 --prefix backup
 
   # Create snapshot with VM state (RAM)
-  pve snapshot create --vmname web01 --prefix backup --vmstate
+  pve vm snapshot create --vmname web01 --prefix backup --vmstate
 
   # Create snapshots for multiple VMs (auto-bulk mode)
-  pve snapshot create --vmid 4101,4102,4103 --prefix pre-update -y
+  pve vm snapshot create --vmid 4101,4102,4103 --prefix pre-update -y
 
   # Create with exact snapshot name
-  pve snapshot create --vmid 4103 --name backup-20240101-1200`,
+  pve vm snapshot create --vmid 4103 --name backup-20240101-1200`,
 	RunE: runCreateCommand,
 }
 
@@ -159,10 +159,10 @@ var snapshotListCmd = &cobra.Command{
 
 Examples:
   # List snapshots for single VM
-  pve snapshot list --vmid 4103
+  pve vm snapshot list --vmid 4103
 
   # List snapshots for multiple VMs
-  pve snapshot list --vmname web01,web02`,
+  pve vm snapshot list --vmname web01,web02`,
 	RunE: runListCommand,
 }
 
@@ -175,10 +175,10 @@ This operation will revert all changes made after the snapshot was created.
 
 Examples:
   # Rollback single VM
-  pve snapshot rollback --vmid 4103 --snapshot backup-20240101-1200
+  pve vm snapshot rollback --vmid 4103 --snapshot backup-20240101-1200
 
   # Rollback multiple VMs (auto-bulk mode)
-  pve snapshot rollback --vmid 4101,4102 --snapshot pre-update -y`,
+  pve vm snapshot rollback --vmid 4101,4102 --snapshot pre-update -y`,
 	RunE: runRollbackCommand,
 }
 
@@ -189,16 +189,16 @@ var snapshotDeleteCmd = &cobra.Command{
 
 Examples:
   # Delete specific snapshot
-  pve snapshot delete --vmid 4103 --snapshot backup-20240101-1200
+  pve vm snapshot delete --vmid 4103 --snapshot backup-20240101-1200
 
   # Delete multiple snapshots from VM
-  pve snapshot delete --vmid 4103 --snapshot snap1,snap2,snap3 -y
+  pve vm snapshot delete --vmid 4103 --snapshot snap1,snap2,snap3 -y
 
   # Delete all snapshots from VM
-  pve snapshot delete --vmid 4103 --all -y
+  pve vm snapshot delete --vmid 4103 --all -y
 
   # Delete snapshots from multiple VMs (auto-bulk mode)
-  pve snapshot delete --vmid 4101,4102 --snapshot pre-update -y`,
+  pve vm snapshot delete --vmid 4101,4102 --snapshot pre-update -y`,
 	RunE: runDeleteCommand,
 }
 

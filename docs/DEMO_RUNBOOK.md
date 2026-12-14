@@ -31,7 +31,7 @@ This runbook installs the released `pve` binary, points it at the `dev` Proxmox 
 > **Why these results are pre-filled:** The ✅ Result lines record the *expected* outcome. The validator executing this runbook should **overwrite each Result** with their own observed output (or mark ❌ on deviation). Result lines marked `*(to be observed)*` have not yet been run against the live cluster.
 
 > **⚠️ `pve`-specific gotchas baked into every command below (these differ from the predecessor snapshot tooling):**
-> 1. **Command path is `pve vm snapshot <verb>`** — NOT `pve snapshot <verb>`. The snapshot verbs' own `--help` examples show `pve snapshot ...`, but that path is **stale help text and fails** with "unknown command". Only `vm`, `cluster`, `node`, `container` are attached to the root. Always use `pve vm snapshot ...`.
+> 1. **Command path is `pve vm snapshot <verb>`** — `snapshot` is a subcommand of `vm`, not a top-level command.
 > 2. **The snapshot-name flag is `--snapshot`** — NOT `--snapshot_name` / `--snap`. (And VM selection is `--vmname`, one word — there is no `--vm-name`.)
 > 3. **Bulk is just multi-value `--vmid` / `--vmname`** — there is **no** `bulk` subcommand and **no** `--batch` flag for snapshot ops. Pass comma-separated values to the ordinary `create`/`rollback`/`delete` verbs (e.g. `--vmid 5003,4103,4105`). The two-VM/keyword/wildcard/range selectors (`running`, `stopped`, `all`, `72*`, `7201-7205`, `i`) also expand to bulk targets. `pve vm bulk ...` exists but is for **power/backup ops only** — not snapshots.
 > 4. **Default concurrency is 2** (`MaxConcurrentSnapshots`). With 3 VMs targeted, the third VM completes shortly after the first two — this staggered completion is expected, not a hang. There is **no** `--workers` / `--concurrency` flag; raise it via config (`max_concurrent_snapshots`) if needed.
@@ -727,7 +727,7 @@ footer reminds this is a REST-only snapshot, not a substitute for on-node checks
 | Bulk create shows `Successful: 2 (66.7%)` / one `Failed:` | One VM errored mid-batch (e.g. node unreachable, VM locked). The summary's `FAILED OPERATIONS:` block names the VM and cause; fix and re-run create for that single VM |
 | Third bulk VM appears to "hang" | It is not hung — concurrency cap is 2, so the 3rd VM starts only after one of the first two finishes. Wait for the `BULK OPERATION SUMMARY` block |
 | Credentials fail (`op` not signed in / 403) | Re-check 1Password auth (Step 0.2) and the token role on Proxmox; do **not** proceed past Step 2.1 until `list` works |
-| `pve snapshot <verb>` fails with "unknown command" | You hit the stale-help-text gotcha — use **`pve vm snapshot <verb>`** instead |
+| `pve snapshot <verb>` fails with "unknown command" | The `vm` subcommand is missing — use **`pve vm snapshot <verb>`** instead |
 | `--snapshot_name` rejected | Wrong flag — use **`--snapshot`** |
 | Generated name capture returns empty | The `grep -oP` pattern expects `<prefix>-<vmname>-<TS>`; re-run `pve vm snapshot list --vmid <id>` and copy the exact name manually |
 | Rollback/delete fails `snapshot '...' not found` for **every** VM | The `SNAP`/`VNSNAP` map is empty or **stale** (left over from an earlier part in the same shell). Re-run the Step 2.2 / 2B.2 / 3.2 / 3B.2 capture block in the current shell and confirm non-empty names before retrying |
